@@ -71,7 +71,7 @@ const DiscountSchema = new mongoose.Schema(
       type: Number,
       min: 0,
       required: function () {
-        return this.type !== 'free_shipping';
+        return this.type !== 'free_shipping' && this.type !== 'buy_x_get_y';
       },
     },
 

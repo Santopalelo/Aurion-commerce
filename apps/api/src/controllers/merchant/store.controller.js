@@ -5,7 +5,7 @@ import Subscription from '../../models/platform/Subscription.model.js';
 import ApiResponse from '../../utils/ApiResponse.js';
 import ApiError from '../../utils/ApiError.js';
 import asyncHandler from '../../utils/asyncHandler.js';
-import { generateUniqueSlug } from '../../utils/slugify.js';
+import { generateUniqueSlug, generateUniqueOrderPrefix } from '../../utils/slugify.js';
 import { seedDefaultRoles } from '../../utils/seedDefaultRoles.js';
 
 /**
@@ -15,7 +15,7 @@ import { seedDefaultRoles } from '../../utils/seedDefaultRoles.js';
  */
 export const createStore = asyncHandler(async (req, res) => {
   const userId = req.user._id;
-  const { name, description, currency, language, timezone, business, contact } = req.body;
+  const { name, description, currency, language, timezone, business, contact, orderPrefix: providedOrderPrefix } = req.body;
 
   // ============================================
   // Check if user has reached store ownership limit
@@ -57,6 +57,12 @@ export const createStore = asyncHandler(async (req, res) => {
   const slug = await generateUniqueSlug(name, Store, 'slug');
 
   // ============================================
+  // Generate unique order prefix from store name/slug
+  // Use provided prefix if given, otherwise auto-generate
+  // ============================================
+  const orderPrefix = providedOrderPrefix || await generateUniqueOrderPrefix(slug, Store);
+
+  // ============================================
   // Start MongoDB transaction
   // ============================================
   const session = await mongoose.startSession();
@@ -69,6 +75,7 @@ export const createStore = asyncHandler(async (req, res) => {
     const store = new Store({
       name,
       slug,
+      orderPrefix,
       description,
       owner: userId,
       currency: currency || 'USD',
@@ -220,7 +227,7 @@ export const updateMyStore = asyncHandler(async (req, res) => {
   // Update only allowed fields (slug, owner, plan cannot be updated this way)
   const allowedFields = [
     'name', 'description', 'currency', 'currencySymbol', 'language',
-    'timezone', 'weightUnit', 'business', 'contact', 'social',
+    'timezone', 'weightUnit', 'orderPrefix', 'business', 'contact', 'social',
     'policies', 'seo', 'tax', 'shipping',
   ];
 

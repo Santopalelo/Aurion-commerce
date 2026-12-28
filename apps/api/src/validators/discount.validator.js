@@ -34,6 +34,10 @@ export const createDiscountSchema = Joi.object({
     products: Joi.array().items(Joi.string()).optional(),
     categories: Joi.array().items(Joi.string()).optional(),
     collections: Joi.array().items(Joi.string()).optional(),
+    customerEligibility: Joi.string()
+      .valid('all_customers', 'specific_customers', 'first_time_only')
+      .optional(),
+    eligibleCustomers: Joi.array().items(Joi.string()).optional(),
   }).optional(),
   usageLimit: Joi.number().integer().min(1).optional().allow(null, ''),
   usageLimitPerCustomer: Joi.number().integer().min(1).default(1).optional(),

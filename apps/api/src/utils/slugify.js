@@ -68,4 +68,53 @@ export const generateUniqueSlug = async (text, Model, field = 'slug', extraQuery
   return `${baseSlug}-${Date.now()}`;
 };
 
+/**
+ * Generate a unique order prefix from a store name/slug
+ * Takes first 3 letters, uppercases, ensures uniqueness
+ *
+ * @param {string} text - Store name or slug
+ * @param {Model} Model - Mongoose model (Store) to check against
+ * @returns {Promise<string>} Unique order prefix (3-5 chars)
+ */
+export const generateUniqueOrderPrefix = async (text, Model) => {
+  // Extract first 3 letters from the slug/name
+  let basePrefix = text
+    .replace(/[^a-zA-Z]/g, '')
+    .substring(0, 3)
+    .toUpperCase();
+
+  if (!basePrefix || basePrefix.length < 2) {
+    basePrefix = 'ORD';
+  }
+
+  // Pad to 3 chars if needed
+  if (basePrefix.length === 2) {
+    basePrefix += 'X';
+  }
+
+  let prefix = basePrefix;
+  let counter = 2;
+
+  // Try up to 5 times
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const existing = await Model.findOne({ orderPrefix: prefix });
+      if (!existing) {
+        return prefix;
+      }
+      prefix = `${basePrefix}${counter}`;
+      counter++;
+    } catch (error) {
+      if (error.code === 11000) {
+        prefix = `${basePrefix}${counter}`;
+        counter++;
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  return `${basePrefix}${Date.now().toString().slice(-3)}`;
+};
+
 export default generateSlug;

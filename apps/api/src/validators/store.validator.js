@@ -42,6 +42,8 @@ export const createStoreSchema = Joi.object({
 
   timezone: Joi.string().trim().optional().default('UTC'),
 
+  orderPrefix: Joi.string().trim().uppercase().min(2).max(5).optional(),
+
   business: Joi.object({
     type: Joi.string()
       .valid('retail', 'wholesale', 'digital', 'service', 'other')
@@ -74,6 +76,7 @@ export const updateStoreSchema = Joi.object({
   language: Joi.string().trim().lowercase().min(2).max(5).optional(),
   timezone: Joi.string().trim().optional(),
   weightUnit: Joi.string().valid('kg', 'lb').optional(),
+  orderPrefix: Joi.string().trim().uppercase().min(2).max(5).optional(),
 
   business: Joi.object({
     type: Joi.string().valid('retail', 'wholesale', 'digital', 'service', 'other').optional(),
